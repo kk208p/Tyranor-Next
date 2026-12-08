@@ -138,9 +138,9 @@
 
 Siglus 与 RealLive / AVG32 / UK2 共用的运行库随 APK 内置。Android CI 或 Beta 发版执行时从上游 `siglus_rs` 的最新 `main` 编译，按本次构建记录追溯源码提交和库 SHA-256。
 
-System4 使用 xsystem4 `4caecfd` 与 Android 宿主补丁。游戏库的「启动文件」支持选择游戏根目录中的 INI 或 AIN。自动优先标准 INI，缺失时使用唯一通过文件头识别的 AIN。单游戏高级设置提供 TTC/OTC 字面、FNL 字库、字宽缩放、比例字宽、RSM/JSON、跳字延迟和文本日志。编码、字体及未指定的高级设置可由游戏的 `.xsys4rc` 决定，显式设置优先。原生 AIN 检查在独立进程显示指令与调用报告，退出后返回设置页。
+System4 使用 xsystem4 `89d4269a` 与 Android 宿主补丁。游戏库的「启动文件」支持选择游戏根目录中的 INI 或 AIN。自动优先标准 INI，缺失时使用唯一通过文件头识别的 AIN。单游戏高级设置提供 TTC/OTC 字面、FNL 字库、字宽缩放、比例字宽、RSM/JSON、跳字延迟和文本日志。编码、字体及未指定的高级设置可由游戏的 `.xsys4rc` 决定，显式设置优先。原生 AIN 检查在独立进程显示指令与调用报告，退出后返回设置页。
 
-游戏手册显示 HTML 标题和返回按钮，允许游戏目录内的本地页面与资源，用户点按的 HTTP(S) 外链由系统浏览器打开。可读取的旧 Android 壳存档在启动前合并一次，也可从存档管理选择旧目录导入。同名现有档和源档均保留。旧壳私有目录无法访问时，可选择事先复制到共享存储的存档副本。PartsEngine `XPE` 新写入版本为 v9，含旧 LayoutBox sprite 的记录会报错，旧运行库拒绝读取 v9。详见[宿主接口与验收](engine/xsystem4/BUILD.md#12-android-宿主接口与验收)。
+游戏手册显示 HTML 标题和返回按钮，允许游戏目录内的本地页面与资源，用户点按的 HTTP(S) 外链由系统浏览器打开。可读取的旧 Android 壳存档在启动前合并一次，也可从存档管理选择旧目录导入。同名现有档和源档均保留。旧壳私有目录无法访问时，可选择事先复制到共享存储的存档副本。PartsEngine `XPE` 新写入版本为 v10（新增 `want_save` 字段；背景场景另有独立存取接口 `PE_*BackScene`，复用同一 XPE 格式、不引入新字段）。旧运行库拒绝读取 v10；读取端只拒绝高于当前版本号的记录，因此新库可读 v9 及更旧记录，但记录中含旧 LayoutBox sprite（按 sprite 类型判断，与记录版本号无关）时仍会报错。以上为按上游源码判断（`src/parts/save.c`），存档往返实测未执行。详见[宿主接口与验收](engine/xsystem4/BUILD.md#12-android-宿主接口与验收)。
 
 所有内置引擎播放器（含加载期、运行期、视频窗口与 System4 手册窗口）采用“启动前判定、入场即锁死”的横屏策略：主进程启动后监测设备方向，在启动游戏前将当前握持对应的具体横屏方向（`SCREEN_ORIENTATION_LANDSCAPE` 或 `SCREEN_ORIENTATION_REVERSE_LANDSCAPE`）写入启动 Intent；清单声明 `sensorLandscape` 保证窗口按当前横屏方向直接进入，各宿主在 `super.onCreate` 前锁定该值并拦截运行期方向请求，避免进入或游玩过程中发生旋转与生命周期重建。同一宿主实例存活期间被再次拉起（如切到桌面后重进同一游戏）保持已锁定的会话方向；重新判定的方向仅在新会话（实例重建）生效。历史 Artemis 旋转设置保留兼容性占位但不再生效；应用主页面和按键布局编辑器保持各自方向策略。Ren'Py / RPG Maker RGSS / Ruffle 等 JoiPlay 外置模块启动请求同步下发主进程判定的具体横屏方向（写入 `orientation` extra，值域 `0` / `8`）；主 App 仅保证向上述模块写入该 extra，不承诺第三方宿主的最终窗口方向——旧宿主按两种消费路径兼容：读取并透传 `setRequestedOrientation` 的宿主按值生效（`0`/`8` 均为合法常量），不消费该 extra 的宿主回落其自身策略；Impacto（MAGES.）外置宿主协议不携带 `orientation` extra，其与外置模拟器及安卓游戏的实际窗口方向均由目标应用自行决定，宿主侧行为以真机验收为准。
 

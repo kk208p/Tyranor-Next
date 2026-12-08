@@ -327,6 +327,7 @@ section 后 `cmp` 通过），文件体积 1 692 320 / 1 476 240 / 201 408 B 也
 3. 若依赖版本变化：更新脚本中的依赖清单（URL/SHA1）与本文档 §2.2；
 4. 重新应用 patch —— 上游若已推进到新版 SDL2，先确认改名面
    （`grep -rn 'org_libsdl_app\|org/libsdl/app' <build-dir>/third_party/SDL2/src/`）后修正 patch；
+   补丁文件必须保持 LF（`patches/.gitattributes` 已用 `*.patch text eol=lf` 固定），否则 Windows 上 `git apply` 会因上下文行尾不匹配失败。**该属性只影响之后的检出、不重写已有工作区**：旧检出里补丁可能仍是 CRLF，此时确认 `git status --short engine/xsystem35/patches` 为空后，执行 `rm -f engine/xsystem35/patches/*.patch && git checkout HEAD -- engine/xsystem35/patches` 重检该目录（有本地修改时先分别备份暂存与工作区；不要用 `git reset --hard`，那会连带丢掉其它文件的未提交改动）。
 5. 重跑 `scripts/sync-app32-java.sh`（必要时先 `--check` 看差异）；
 6. 按 §5 重新构建、strip、入库，并更新 §6 的体积 / SHA-256 / readelf 记录；
 7. **反向回归 System4**：`libSDL2x.so` 同时被 System4 的 `libxsystem4.so` 依赖（见 `engine/xsystem4/BUILD.md`）；升级 SDL2 或改动其导出符号（含 `org_libsdl_app32` JNI 前缀）后，必须回归 System4 的启动、触控与音频链路（`docs/System4-xsystem4-引擎接入方案.md` §7.2-13/14）；

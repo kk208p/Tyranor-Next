@@ -4,7 +4,7 @@
 > 上游：`nunuhara/xsystem4`（GPL-2.0-or-later，AliceSoft System 4 引擎开源重实现）＋ 子项目 `nunuhara/libsys4`（GPL-2.0-or-later）；Android 构建参考 `kichikuou/xsystem4-android`（**仓库无 LICENSE，仅作事实参考，不拷贝其任何文件**，§5.5）。
 > 固定基线：xsystem4 `6a94a0c5637ce640e787b505ffb2bd21e881f970`（master，2026-10-16）＋ libsys4 `e2bf438d0156a2ca70fc6018fddf7c870794a2ca`。**不能用壳仓库的 `04333ad`**：该 commit 不含 `--encoding`/GBK 支持（`--encoding` 由 `71dbfda`（2026-10-03）引入，并把 libsys4 升到 `e2bf438`）；两基线间 `CMakeLists.txt` 无差异，Android 构建剧本不受影响（核验实测 `git diff` 为空）。
 > 后续更新（2026-11-14）：运行库重编至 xsystem4 `46f7c253d63d7b513516f42af027419314cbf047`（`6a94a0c` 之后 26 个上游提交；libsys4 / libsndfile 固定 commit 不变），历史构建记录见 `engine/xsystem4/BUILD.md` §10。
-> 后续更新（2026-12-06）采用 xsystem4 `4caecfd7a524e3edc6412b962b4c28ebdaabf929`。当前构建来源、宿主补丁、高级设置、旧档迁移与验收见 [BUILD.md](../engine/xsystem4/BUILD.md#12-android-宿主接口与验收)。
+> 后续更新（2026-12-07）采用 xsystem4 `89d4269abf08fc0aa30ea5cdf1e585fe76596c1a`。当前构建来源、宿主补丁、高级设置、旧档迁移与验收见 [BUILD.md](../engine/xsystem4/BUILD.md#12-android-宿主接口与验收)。
 > 本地勘察：`/Volumes/HUAWEI-M2LITE/app/xsystem4-android` = 本项目账号下的 fork **`Weiss-UltimateSavior/xsystem4-android`**（公开，fork 自 `kichikuou/xsystem4-android`；`master` 与上游**逐字相同**，HEAD `1c8f691`，v1.0.7，无本地修改）；其 `xsystem4` 子模块仍指向 `nunuhara/xsystem4` 且未检出，引擎源码结论来自 GitHub 同仓库源码。fork 不改变壳代码的版权状态（§5.5）。
 > 结论摘要：**内置 host 路线**，新增独立 `EngineType.XSYS4`；与已落地的 System35 **共用 `libSDL2x.so`（SDL2 2.32.10）与 `org.libsdl.app32`**，预期只新增 `libxsystem4.so`；字体**默认复用 App 现有字体**（APK 增量 0）并支持用户导入自定义字体。
 > 交付范围（一次做完）：扫描识别（含旧库误判纠正）＋ 启动 ＋ 存档镜像 ＋ 设置（独立存档 / 文本编码 / 自定义字体 / 手柄 / 跳字延迟）＋ 手册页 ＋ exe 图标封面兜底 ＋ 文档 / ADR / 测试 ＋ 真机验收。
@@ -27,7 +27,7 @@
 | 存档目录 | 独立存档开关（默认**开**）：`getExternalFilesDir(null)/save/<safeSaveName>`；关闭 = `<游戏根>/<ini SaveFolder，缺省 SaveData>`（经校验） |
 | 引擎设置分类 | 新增 `EngineSettingsKind.XSYS4` |
 | 识别特征 | 根目录 `System40.ini` 或 `AliceStart.ini`（硬特征）＋ 根目录 `*.ain`（辅助）；且无 `system39.ini/.ain` |
-| 版本条目 | id `xsys4-6a94a0c`，标题 `xsystem4-6a94a0c`（xsystem4 无发行号，用固定 commit 短 hash） |
+| 版本条目 | id `xsys4-89d4269a`，标题 `xsystem4-89d4269a`（xsystem4 无发行号，用固定 commit 短 hash） |
 | 源码托管 | fork `Weiss-UltimateSavior/xsystem4`、`Weiss-UltimateSavior/libsys4`、`Weiss-UltimateSavior/libsndfile`（均**待建**，§5.4 步骤 0） |
 
 ---
@@ -101,7 +101,7 @@ xsystem4 是 AliceSoft **System 4**（约 2000–2012 年作品）引擎的开�
 | G8 | 未支持作品（Rance X 之后、Evenicle）也含 `AliceStart.ini` | 信息卡写明兼容边界；不做作品黑名单 |
 | G9 | 视频仅 MPEG-1 | 已知限制，信息卡说明，真机确认影响面 |
 | G10 | 系统 bison 2.3 无法解析 libsys4 的 `ini_parser.y`（需 ≥3.0，核验实测），且 libsys4 CMake 对 `find_package(BISON)` 不带 REQUIRED、会静默选中旧版 | 脚本自动选 brew bison 并显式传 `-DBISON_EXECUTABLE`（§5.4） |
-| G11 | `Weiss-UltimateSavior` 下已有 `xsystem4-android`（壳）、`xsystem35-sdl2`、**`xsystem4`**（2026-10-17 建好，本地 `/Volumes/HUAWEI-M2LITE/app/xsystem4`，`master` HEAD = `6a94a0c`，含 `--encoding` 的 `71dbfda`，`subprojects/libsys4` gitlink = `e2bf438…`，均与本方案固定基线一致）的 fork；`libsys4`、`libsndfile` 的 fork 也已建好并核对固定 commit | 四个 fork 齐备（含 GPL / LGPL 源码长期可得性）；壳 fork 保持原样，仅作参考，不作为构建输入 |
+| G11 | `Weiss-UltimateSavior` 下已有 `xsystem4-android`（壳）、`xsystem35-sdl2`、**`xsystem4`**（2026-10-17 建好，本地路径略；**初次接入时** `master` HEAD = `6a94a0c`，当前目标基线见 `engine/xsystem4/BUILD.md`），含 `--encoding` 的 `71dbfda`，`subprojects/libsys4` gitlink = `e2bf438…`，均与本方案固定基线一致）的 fork；`libsys4`、`libsndfile` 的 fork 也已建好并核对固定 commit | 四个 fork 齐备（含 GPL / LGPL 源码长期可得性）；壳 fork 保持原样，仅作参考，不作为构建输入 |
 | G12 | 现有库里「已被误判为 XSYS35 的 System 4 游戏」增量扫描不会改判（`known` 剪枝） | 升级后一次性定点重检测 XSYS35 条目（§4.2） |
 
 | G13 | 引擎遇错（`ERROR`/`usage_error`）走 `sys_error_handler`（`SDL_ShowSimpleMessageBox`）→ logcat → `sys_exit` = **`exit()` 整个 `:xsys4` 进程**，Activity 不走 `onDestroy`；游戏正常退出同样直接 `exit()` | 宿主不依赖 `onDestroy` 收尾；消息框覆写（`messageboxCreateAndShow`）因此更重要；预检必须把可预见错误拦在进入 SDL 之前（§5.1） |
@@ -229,7 +229,7 @@ System35 落地涉及 app 21 个源文件 + engine 10 个 + 测试 6 个 + 文�
 |---|---|
 | `core/engine/EngineType.kt` | 新增 `XSYS4("System4", "S4X")`（紧随 `XSYS35`，`:23`）；`EngineTypeAbbrTest` 补 `S4X` |
 | `core/game/launch/EngineLauncher.kt` | `supportedEngines`（`:129`）加入；`buildIntent` 分支（`:875`）；`:390` 同款 `ensureXs4SaveDir`；新增 `import com.core.xsys4.Xs4Activity`（core 依赖 engine，规则允许，同 `:38`） |
-| `ui/engine/EngineScreen.kt` | GAL 分组（`:470`）；`engineDescription`（`:500`）；`builtinDialogEntries`（map 在 `:544`，XSYS35 条目在 `:567`）加 `builtinEntry("xsys4-6a94a0c", "xsystem4-6a94a0c")` |
+| `ui/engine/EngineScreen.kt` | `builtinDialogEntries`（map 在 `:1197`）里 XSYS4 条目的 `builtinEntry("xsys4-89d4269a", "xsystem4-89d4269a")`（`:1225`，紧邻 XSYS35 条目 `:1222`） |
 | `ui/game/GameScreen.kt` | `coverColor()`（`:2208`）新增 `XSYS4 -> Color(0xFF00A176)`（青绿；与全部现有色 Lab ΔE≥24、白字对比度 3.3，已核验） |
 | `core/engine/plugin/EnginePluginBootstrap.kt` | 内置引擎 `return null` 多标签分支（`:90`）加入 `XSYS4` |
 | `core/game/storage/EngineDetectionRepository.kt` | 无需改动（`else -> null`） |
@@ -424,7 +424,7 @@ const val LAUNCH_MODE_XSYS4 = "internal.xsys4"
 仿 `engine/xsystem35/scripts/build-xsys35.sh`，**依赖与源码不入主仓**，放仓库外构建目录（默认 `${TMPDIR:-/tmp}/xsys4-build`）。
 
 0. **前置：fork**（G11）：
-   - ✅ 已完成：`Weiss-UltimateSavior/xsystem4`（`master` = `6a94a0c5637ce640e787b505ffb2bd21e881f970`，已核对）；壳 fork `xsystem4-android` 无需改动；
+   - ✅ 已完成（初次接入时）：`Weiss-UltimateSavior/xsystem4`（当时 `master` = `6a94a0c5637ce640e787b505ffb2bd21e881f970`）；当前目标基线以 `engine/xsystem4/BUILD.md` 为准，合并前需把 fork master 同步到该 commit；壳 fork `xsystem4-android` 无需改动；
    - ✅ 已完成并核对：`Weiss-UltimateSavior/libsys4`（`e2bf438d0156a2ca70fc6018fddf7c870794a2ca` "Add GBK character encoding support" 在 `master`）、`Weiss-UltimateSavior/libsndfile`（`xsystem4` 分支已带入，tip = `be82f4be73c77f1e759bda9dfe1625204441465a` "cmake: Allow building with Ogg/Vorbis only"；该 commit **不在默认分支** `master`，clone 时必须取 `xsystem4` 分支）。
    - fork 不承载修改，保证 GPL / LGPL 源码长期可得（第三方删库不影响合规）。xsystem4 fork 的 `.gitmodules` 仍指向 `nunuhara/libsys4`，脚本**直接 clone 我们自己的 libsys4 fork 到 `subprojects/libsys4` 并检出固定 commit**，不依赖 `git submodule update`，也不改 `.gitmodules`。
 1. **前置检查**：NDK `28.0.13004108`、SDK 自带 CMake 3.31.1 + Ninja（不用 homebrew cmake 4.x）、`flex`、**bison ≥ 3**（macOS 自带 2.3 解析不了 `ini_parser.y` 的 `%define api.prefix`——已实测；脚本自动定位 `brew --prefix bison`（本机 `/opt/homebrew/opt/bison/bin/bison` 3.8.2）并**显式传 `-DBISON_EXECUTABLE` / `-DFLEX_EXECUTABLE`**，因 libsys4 对 `find_package(BISON)` 不带 REQUIRED、会静默选中旧版）、`git`；`libSDL2x.so` 已入库且 SHA-256 为 `engine/xsystem35/BUILD.md:251` 记录的入库产物值 `cee53fbc5fd41a895658ce98401cd6aa033ad6039b426d4401f9ac1b3caba0c1`（`:315` 是新流程复现值，不是入库值）。
@@ -587,7 +587,7 @@ const val LAUNCH_MODE_XSYS4 = "internal.xsys4"
 | D2 | SDL 运行时 | **共用 `libSDL2x` + `app32`**（ADR 0001） | 另建一份（体积与维护翻倍） |
 | D3 | 字体 | **B 复用现有 + 自定义导入**；验收不可接受则同交付内切 C | A 上游原样（+26.8 MB） |
 | D4 | 源码托管 | fork 三个仓库固定 commit（ADR 0002） | 直接引用上游（失去修改声明落点与长期可得性） |
-| D5 | 版本条目 | id `xsys4-6a94a0c`，标题 `xsystem4-6a94a0c` | 带「Android 1.0.7」（错误：壳版本不对应本基线） |
+| D5 | 版本条目 | id `xsys4-89d4269a`，标题 `xsystem4-89d4269a`（随基线更新） | 带「Android 1.0.7」（错误：壳版本不对应本基线） |
 | D6 | 默认存档位置 | **独立存档开** | 默认关（外部存储写入风险） |
 | D7 | 设置范围 | 独立存档 + 编码 + 自定义字体 + 手柄 + 跳字（一次做完） | 删减（不再分期，不推荐） |
 | D8 | libwebp / freetype 版本 | libwebp 沿用壳已验证的 1.3.2；freetype 复用 System35 的 2.14.3（⚠ 回归） | freetype 回退壳的 2.13.3（多一份下载） |

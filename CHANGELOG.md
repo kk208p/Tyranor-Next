@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- 更新 System4 运行库基线至上游 `89d4269a`（Evenicle 部件存档旗标修复、`PartsEngine.*BackScene` 系列接口、whole-input 键盘与滚轮消息、SealEngine 寻路；PartsEngine 存档序列化升至 v10，旧运行库无法读取新写入记录）。System35 的基线更新与自维护源码补丁见独立改动。
+
 - 更新 CMVS 运行库至 cmvs-rs `4f89392`，加入《アオイトリ》v1.03 启动配置，纳入上游字体、电影、渲染和存档恢复修复。补齐 Android 单显示器模式和游戏内高质量缩放，修复切回游戏时 AAudio 缓冲欠载导致退出的问题，打包时校验运行库哈希与两个入口符号。
 
 - 接入 AGE（OpenMaidEngine）外置 APK 引擎模块（#267）：支持读取宿主 `tyn/profiles.json`（回退内置 13 作品身份表）与 `SYS4INI.BIN`（`S4IC` 文件头 + `.alf` 回退）识别并保持与 `XSYS4` 互斥；引擎页 GAL 分类新增卡片横幅、下载与 `ExternalEngineUpdateChecker` 版本更新检查；提供渲染后端、中文文本模式、语言、禁用 Mod、BMP 作为 AGF 与虚拟按键的全局/单游戏覆盖设置。
